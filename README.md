@@ -1,8 +1,8 @@
 # FlareBase — Fast, Secure, Multi-Tenant Backend-as-a-Service
 
-> **FlareBase** is a lightweight, zero-configuration, production-grade Firebase alternative built for indie hackers & teams.
+> **FlareBase** is a lightweight, zero-configuration **Firebase alternative** — a production-ready, **self-hosted backend** built as a single-process **Node.js backend** and embedded **SQLite backend** (WAL mode) designed to run reliably as an **offline-first backend** on laptops, LANs, or cloud VPS nodes.
 
-FlareBase is a lightweight, zero-configuration, production-grade Firebase-like Backend-as-a-Service (BaaS) engine. It is fully self-hosted, ultra-performant, and provides developers with a complete suite of cloud backend primitives straight out of the box—complete with a modern, glassmorphic developer console featuring a Mac-style collapsible sidebar.
+FlareBase packs authentication, relational & JSON document databases, real-time SSE/WebSocket streams, declarative row-level security (RLS), FIDO2/WebAuthn passkeys, multi-tenant GitHub-grade organizations, and two-tier AES-256-GCM envelope encryption into one fast TypeScript engine—complete with a modern, glassmorphic developer console featuring a Mac-style collapsible sidebar.
 
 ![FlareBase Engine](https://img.shields.io/badge/FlareBase-Engine-6366f1?style=flat-square&logo=shield&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.3-3178c6?style=flat-square&logo=typescript&logoColor=white)
@@ -16,7 +16,194 @@ FlareBase is a lightweight, zero-configuration, production-grade Firebase-like B
 
 ---
 
+## Live Demo & Walkthrough
+
+See FlareBase's Super Admin security radar, passkey auth, real-time document collections, and hosting center in action:
+
+- **▶ Full Product Walkthrough (1080p MP4)**: [`demo-video/final/flarebase-demo-latest.mp4`](demo-video/final/flarebase-demo-latest.mp4)
+- **🎞️ Scene Storyboard & Capture Script**: [`demo-video/README.md`](demo-video/README.md) (`node demo-video/record-demo.js`)
+
+<!--
+  VISUAL MEDIA PLACEHOLDER (Screenshots & 10-Second Flow Clip)
+  Export UI screenshots and a 10-second flow clip to docs/assets/ and embed here:
+  - docs/assets/console-overview.png (Developer Console & Glassmorphic UI)
+  - docs/assets/flarebase-10s-flow.gif (10-second auth -> collection -> SSE sync flow)
+-->
+
+<details>
+<summary>What the 80-second walkthrough covers</summary>
+
+1. **Super Admin Security & Threat Radar** — Emergency gateway, token-bucket rate limit controls, subnet/IP blocks, and live composite risk scoring.
+2. **Developer Console & Multi-Tenancy** — Scoped API keys, `@org/team` permissions, and real-time NoSQL collections with embedded `_rules`.
+3. **Storage & Passkeys** — Magic-byte file vault with quota metering, WebAuthn biometric passkeys, PATs, and GDPR data export.
+
+</details>
+
+---
+
+## 4-Step Quick Start (Under 2 Minutes)
+
+Run a complete local Node.js & SQLite backend with zero external databases or cloud accounts:
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/arya-ayyappa-halambi/Hamara-FireBase.git && cd Hamara-FireBase
+
+# 2. Install dependencies
+npm install
+
+# 3. Start FlareBase (auto-generates .env secrets & initializes SQLite WAL mode)
+npm start
+```
+
+4. **Open the Console & API**:
+   - **Developer Console**: `http://localhost:3000`
+   - **Super Admin Gateway**: `http://localhost:3000/admin-login.html` *(dev default: `admin@flarebase.dev` / `Admin@123`; production auto-generates a random initial password once)*
+   - **REST & Real-Time SSE API**: `http://localhost:3000/api/v1`
+
+> 💡 **Prefer 1-click desktop launchers?** Double-click [`setup.command`](setup.command) (macOS), [`setup.bat`](setup.bat) (Windows), or run `./setup.sh` (Linux). For Docker & full instructions, see [`docs/quickstart.md`](docs/quickstart.md).
+
+---
+
+## Who Is FlareBase Built For?
+
+- **Hackathon Builders & Students**: Ship full-stack MVPs in minutes with auth, live database sync, and file uploads—**zero cloud billing, no credit card**, and complete **offline / spotty-Wi-Fi reliability** over localhost or campus/event LANs.
+- **Indie Developers & Small Teams**: Deploy a single-process **Node.js + SQLite** engine (~45 MB RAM) onto a **$5 VPS** with Caddy/Nginx/Traefik instead of wrangling 10+ Docker containers and managed PostgreSQL clusters.
+- **Privacy-Sensitive & On-Premise Apps**: Built for healthcare, fintech, and internal tools requiring **per-user AES-256-GCM envelope encryption**, **GDPR Article 17 cryptographic erasure**, air-gapped local execution, and complete data sovereignty.
+
+---
+
+## Quick Comparison: FlareBase vs. Firebase vs. Self-Hosted Supabase
+
+| Dimension | **FlareBase** | **Firebase** | **Self-Hosted Supabase** |
+| :--- | :--- | :--- | :--- |
+| **Setup Complexity** | **Zero-config (`npm start` or 1-click launcher)** | Cloud console + CLI + service accounts | Multi-service Docker Compose stack (~10+ containers) |
+| **Hosting & Footprint** | **Single Node.js + SQLite WAL process (~45 MB RAM)** | Managed proprietary cloud only | PostgreSQL + GoTrue + PostgREST + Realtime + Studio (~800 MB+ RAM) |
+| **Offline-First & LAN** | **Native offline-first, localhost & air-gapped LAN** | Client cache only; requires cloud sync | Heavy local container stack |
+| **Pricing & Billing** | **100% free & MIT self-hosted — predictable flat VPS cost** | Usage-based (reads/writes/egress spikes) | Free OSS, higher VPS compute cost due to container overhead |
+| **Data Control & Encryption** | **Full sovereignty + two-tier AES-256-GCM (DEK/KEK) + GDPR shred** | Google-managed keys; vendor lock-in | Self-hosted Postgres; manual `pgcrypto` & erasure scripts |
+
+*(See [Section 1](#flarebase-vs-traditional-cloud--baas-solutions) for the full 14-row primitive-by-primitive comparison including PocketBase.)*
+
+---
+
+## Quick Code Examples
+
+All examples below use the zero-dependency [`@flarebase/client`](packages/client/) SDK and [`@flarebase/react`](packages/react/) hooks.
+
+### 1. Authentication (Sign-In & Active Session)
+
+```ts
+import { createClient } from '@flarebase/client';
+
+const flare = createClient({
+  baseUrl: 'http://localhost:3000',
+  apiKey: 'flare_pk_your_project_key',
+});
+
+// Sign in and persist session token automatically
+await flare.auth.login({
+  email: 'developer@example.com',
+  password: 'StrongPassword123!',
+});
+
+// Fetch the verified active user profile
+const currentUser = await flare.auth.me();
+console.log('Signed in as:', currentUser.email);
+```
+
+### 2. Real-Time Live Queries (`useCollection` & `.onSnapshot()`)
+
+**In React / Next.js (`@flarebase/react`):**
+
+```tsx
+"use client";
+import { FlareBaseProvider, useCollection } from '@flarebase/react';
+import { createClient } from '@flarebase/client';
+
+const flare = createClient({
+  baseUrl: 'http://localhost:3000',
+  apiKey: 'flare_pk_your_project_key',
+});
+
+interface Todo {
+  title: string;
+  completed: boolean;
+}
+
+function TodoBoard() {
+  const { data: todos, loading, insert, update } = useCollection<Todo>('todos', {
+    realTime: true,
+    orderBy: 'createdAt',
+    order: 'desc',
+  });
+
+  if (loading) return <p>Loading todos...</p>;
+
+  return (
+    <div>
+      <button onClick={() => insert({ title: 'Ship MVP', completed: false })}>
+        Add Todo
+      </button>
+      <ul>
+        {todos.map((todo) => (
+          <li key={todo.id} onClick={() => update(todo.id, { completed: !todo.data.completed })}>
+            {todo.data.title} {todo.data.completed ? '✅' : '⏳'}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <FlareBaseProvider client={flare}>
+      <TodoBoard />
+    </FlareBaseProvider>
+  );
+}
+```
+
+**Or in Node.js / Vanilla JS (`@flarebase/client`):**
+
+```ts
+const todos = flare.collection<{ title: string; completed: boolean }>('todos');
+
+// Query documents
+const { items } = await todos.query({ limit: 20, sortBy: '_createdAt', sortOrder: 'desc' });
+
+// Subscribe to live INSERT / UPDATE / DELETE events via Server-Sent Events (SSE)
+const unsubscribe = todos.onSnapshot((change) => {
+  console.log(`Live [${change.type}]:`, change.document);
+});
+```
+
+### 3. File Storage Upload & Signed Download URL
+
+```ts
+// Upload a File or Blob to the project's Storage Vault (with magic-byte validation)
+const asset = await flare.storage.upload(fileInput.files![0]);
+
+// Generate a time-limited cryptographically signed download URL (TTL: 3600s)
+const { url: signedDownloadUrl } = await flare.storage.getSignedUrl(
+  asset.filename,
+  'read',
+  3600
+);
+
+// Or use the reactive React hook: const { uploading, upload, getSignedUrl } = useStorage();
+console.log('Download URL:', signedDownloadUrl, 'Direct asset URL:', flare.storage.getAssetUrl(asset.id));
+```
+
+---
+
 ## Table of Contents
+- [Live Demo & Walkthrough](#live-demo--walkthrough)
+- [4-Step Quick Start (Under 2 Minutes)](#4-step-quick-start-under-2-minutes)
+- [Who Is FlareBase Built For?](#who-is-flarebase-built-for)
+- [Quick Comparison: FlareBase vs. Firebase vs. Self-Hosted Supabase](#quick-comparison-flarebase-vs-firebase-vs-self-hosted-supabase)
+- [Quick Code Examples (`@flarebase/client` & `@flarebase/react`)](#quick-code-examples)
 1. [About FlareBase, Vision & Value Proposition](#1-about-flarebase-vision--core-value-proposition)
 2. [Quick Start, 1-Click Launchers & Zero-Config Setup](#2-quick-start-1-click-launchers--zero-config-setup)
 3. [Architecture & Storage Engine](#3-architecture--storage-engine)
