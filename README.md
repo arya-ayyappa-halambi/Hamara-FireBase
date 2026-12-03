@@ -14,30 +14,12 @@ FlareBase packs authentication, relational & JSON document databases, real-time 
 ![Platform](https://img.shields.io/badge/Platform-macOS_|_Windows_|_Linux-informational?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)
 
----
-
-## Live Demo & Walkthrough
-
-See FlareBase's Super Admin security radar, passkey auth, real-time document collections, and hosting center in action:
-
-- **▶ Full Product Walkthrough (1080p MP4)**: [`demo-video/final/flarebase-demo-latest.mp4`](demo-video/final/flarebase-demo-latest.mp4)
-- **🎞️ Scene Storyboard & Capture Script**: [`demo-video/README.md`](demo-video/README.md) (`node demo-video/record-demo.js`)
-
 <!--
   VISUAL MEDIA PLACEHOLDER (Screenshots & 10-Second Flow Clip)
   Export UI screenshots and a 10-second flow clip to docs/assets/ and embed here:
   - docs/assets/console-overview.png (Developer Console & Glassmorphic UI)
   - docs/assets/flarebase-10s-flow.gif (10-second auth -> collection -> SSE sync flow)
 -->
-
-<details>
-<summary>What the 80-second walkthrough covers</summary>
-
-1. **Super Admin Security & Threat Radar** — Emergency gateway, token-bucket rate limit controls, subnet/IP blocks, and live composite risk scoring.
-2. **Developer Console & Multi-Tenancy** — Scoped API keys, `@org/team` permissions, and real-time NoSQL collections with embedded `_rules`.
-3. **Storage & Passkeys** — Magic-byte file vault with quota metering, WebAuthn biometric passkeys, PATs, and GDPR data export.
-
-</details>
 
 ---
 
@@ -199,7 +181,6 @@ console.log('Download URL:', signedDownloadUrl, 'Direct asset URL:', flare.stora
 ---
 
 ## Table of Contents
-- [Live Demo & Walkthrough](#live-demo--walkthrough)
 - [4-Step Quick Start (Under 2 Minutes)](#4-step-quick-start-under-2-minutes)
 - [Who Is FlareBase Built For?](#who-is-flarebase-built-for)
 - [Quick Comparison: FlareBase vs. Firebase vs. Self-Hosted Supabase](#quick-comparison-flarebase-vs-firebase-vs-self-hosted-supabase)

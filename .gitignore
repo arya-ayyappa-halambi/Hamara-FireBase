@@ -47,6 +47,7 @@ scratch/
 bin/cloudflared
 bin/cloudflared.exe
 
-# Video Generation Work Directory
-demo-video/work/
+# Demo Video & Video Artifacts
+demo-video/
+*.mp4
 
